@@ -44,12 +44,17 @@ class LUP(Connector):
             channel = self.get_server().get_channel_by_name(f'room-{item.room}')
             language = channel.get_lang_iso() if channel else 'en'
             try:
-                await asyncio.to_thread(send_to_mira, f'$chat --lang={language}\n{item.payload}')
+                await asyncio.to_thread(send_to_mira, self.chat_event(language, item.payload))
             except Exception as ex:
                 ChatQueue.restore(item)
                 Logger.exception(ex, 'LinkUUp chat queue delivery failed')
             else:
                 ChatQueue.acknowledge(item)
+
+    @staticmethod
+    def chat_event(language: str, payload: str) -> str:
+        """Wrap a complete queued room backlog in a Mira chat envelope."""
+        return f'$chat --lang={language}\n{payload.rstrip()}\n$chat_done'
 
     async def gdo_send_to_channel(self, msg: Message):
         callback = self.module_lup().cfg_callback_url()
