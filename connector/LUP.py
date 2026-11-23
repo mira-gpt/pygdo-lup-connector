@@ -39,12 +39,12 @@ class LUP(Connector):
 
     async def poll_chat_queue(self):
         """Deliver queued LinkUUp IBDES context to Mira at a calm cadence."""
-        from gdo.mira.util import send_to_mira
+        from gdo.mira.util import chat_show_context, send_to_mira
         for item in ChatQueue.take_all():
             channel = self.get_server().get_channel_by_name(f'room-{item.room}')
             language = channel.get_lang_iso() if channel else 'en'
             try:
-                await asyncio.to_thread(send_to_mira, self.chat_event(language, item.payload))
+                await asyncio.to_thread(send_to_mira, chat_show_context(self.chat_event(language, item.payload)))
             except Exception as ex:
                 ChatQueue.restore(item)
                 Logger.exception(ex, 'LinkUUp chat queue delivery failed')
