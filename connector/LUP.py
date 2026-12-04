@@ -47,9 +47,10 @@ class LUP(Connector):
                 await asyncio.to_thread(send_to_mira, chat_show_context(self.chat_event(language, item.payload)))
             except Exception as ex:
                 ChatQueue.restore(item)
-                Logger.exception(ex, 'LinkUUp chat queue delivery failed')
+                self.message_flow('in', 'channel', 'failed', event='chat_queue', layer='adapter', error=ex)
             else:
                 ChatQueue.acknowledge(item)
+                self.message_flow('in', 'channel', 'handoff', event='chat_queue', layer='adapter')
 
     @staticmethod
     def chat_event(language: str, payload: str) -> str:
